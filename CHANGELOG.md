@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## Unreleased
+
+- Move the CLI into the `cli` extra.
+  `pip install isthisai` now installs the library with `psutil` as its only dependency, and `pip install isthisai[cli]` adds the CLI with its `click` dependency.
+- Without `click`, the `isthisai` commands report how to install the CLI and exit with a code of 2 or greater.
+
 ## Version 0.4.0 (2026-12-13)
 
 - Add T3 Code harness detection.

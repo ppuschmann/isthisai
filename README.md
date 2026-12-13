@@ -14,20 +14,68 @@ You might use this
 
 ## Installation
 
-In a venv:
+`isthisai` requires Python 3.10 or newer.
+
+To install just the library, whose only runtime dependency is `psutil`, run:
 
 ```bash
 pip install isthisai
 ```
 
+To also install the command line interface, include the `cli` extra, which adds the `click` dependency:
+
+```bash
+pip install isthisai[cli]
+```
+
 With `pipx`:
 
 ```bash
-pipx install isthisai
+pipx install "isthisai[cli]"
 ```
 
-Requires Python 3.10 or newer.
-The runtime dependencies are `click` and `psutil`.
+## Python API
+
+```python
+from isthisai import is_this_ai
+
+if is_this_ai():
+    print("Hello, agent.")
+```
+
+`is_this_ai()` returns `True` when the current process runs in the context of an AI agent harness and `False` otherwise.
+Error conditions, such as an unreadable process table, raise `isthisai.IsThisAiError`.
+
+`is_this_ai()` accepts a `loglevel` parameter with the values understood by `logging.setLevel()`, defaulting to `logging.WARNING`.
+The logger is named `isthisai`.
+The checks performed and the detected harnesses are logged at INFO level, and every individual test performed and heuristic applied at DEBUG level:
+
+```python
+import logging
+
+from isthisai import is_this_ai
+
+if is_this_ai(loglevel=logging.DEBUG):
+    print("Hello, agent.")
+```
+
+To see which harnesses matched, call `isthisai.detect()`:
+
+```python
+from isthisai import detect
+
+result = detect()
+print(result.is_ai, result.harnesses)  # True ("OpenCode",)
+```
+
+By default, `detect()` stops at the first harness that matches.
+Pass `all=True` to test every known agent; `is_this_ai()` accepts the same parameter.
+
+Both functions accept a `modes` parameter that selects the detection modes and their order.
+By default, both modes run, environment first.
+
+Note that the library call does *not* honour the `ISTHISAI_*` environment variables that the CLI supports (see below).
+This is deliberate: when invoking the library call, the caller is expected to fully define the configuration.
 
 ## Command line
 
@@ -82,50 +130,10 @@ A truthy value such as `1` or `true` enables the option; a falsy value such as `
 
 If a command-line argument conflicts with an environment variable, the command-line argument wins.
 
-## Python API
+The commands come with the `cli` extra, which provides the `click` dependency.
+Without `click`, they report how to install the CLI and exit with a code of 2 or greater.
 
-```python
-from isthisai import is_this_ai
-
-if is_this_ai():
-    print("Hello, agent.")
-```
-
-`is_this_ai()` returns `True` when the current process runs in the context of an AI agent harness and `False` otherwise.
-Error conditions, such as an unreadable process table, raise `isthisai.IsThisAiError`.
-
-`is_this_ai()` accepts a `loglevel` parameter with the values understood by `logging.setLevel()`, defaulting to `logging.WARNING`.
-The logger is named `isthisai`.
-The checks performed and the detected harnesses are logged at INFO level, and every individual test performed and heuristic applied at DEBUG level:
-
-```python
-import logging
-
-from isthisai import is_this_ai
-
-if is_this_ai(loglevel=logging.DEBUG):
-    print("Hello, agent.")
-```
-
-To see which harnesses matched, call `isthisai.detect()`:
-
-```python
-from isthisai import detect
-
-result = detect()
-print(result.is_ai, result.harnesses)  # True ("OpenCode",)
-```
-
-By default, `detect()` stops at the first harness that matches.
-Pass `all=True` to test every known agent; `is_this_ai()` accepts the same parameter.
-
-Both functions accept a `modes` parameter that selects the detection modes and their order, using the same values as the `-m`/`--mode` option.
-By default, both modes run, environment first.
-
-Note that the library call does *not* honour the `ISTHISAI_*` environment variables.
-This is deliberate: when invoking the library call, the caller is expected to define the configuration.
-
-## How it works
+## Mode of Operation
 
 Detection combines two inputs:
 
@@ -207,11 +215,11 @@ Fields that cannot be read degrade to empty values instead of failing the whole 
 
 This was originally called `amiai`, being inspired by Jess Frazelle's [`amicontained`](https://github.com/genuinetools/amicontained), but then I found out that [`amiai`](https://pypi.org/project/amiai/) already existed on PyPI, so `isthisai` it is.
 
-If your codebase is JavaScript/TypeScript/Node.js rather than Python, you may want to checkout [`am-i-vibing`](https://github.com/ascorbic/am-i-vibing) instead.
+If your codebase is JavaScript/TypeScript/Node.js rather than Python, you may want to check out [`am-i-vibing`](https://github.com/ascorbic/am-i-vibing) instead.
 
 ## License
 
-Copyright 2026 Florian Haas and contributors (see [CONTRIBUTORS.md](CONTRIBUTORS.md))
+Copyright 2026 Florian Haas and contributors (see [CONTRIBUTORS.md](https://github.com/fghaas/isthisai/blob/main/CONTRIBUTORS.md))
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
